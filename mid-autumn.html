@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2027 中秋节倒计时</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(170deg, #1a0000 0%, #3d0000 15%, #5c0a0a 30%, #7a0f0f 50%, #5c0a0a 70%, #2d0000 85%, #0d0000 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #fff;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* --- Stars --- */
+    .stars {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .star {
+      position: absolute;
+      background: #fff;
+      border-radius: 50%;
+      animation: twinkle var(--dur) ease-in-out infinite;
+      animation-delay: var(--delay);
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.2; transform: scale(1); }
+      50% { opacity: 0.9; transform: scale(1.8); }
+    }
+
+    /* --- Main content --- */
+    .container {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 40px 24px;
+      max-width: 900px;
+      width: 100%;
+    }
+
+    .festival-icon {
+      font-size: clamp(2.5rem, 5vw, 3.5rem);
+      margin-bottom: 12px;
+      filter: drop-shadow(0 0 20px rgba(255, 200, 50, 0.4));
+      animation: float 3s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    h1 {
+      font-size: clamp(1.6rem, 4vw, 2.5rem);
+      font-weight: 500;
+      letter-spacing: 6px;
+      margin-bottom: 8px;
+      color: rgba(255,255,255,0.95);
+      text-shadow: 0 0 30px rgba(255,200,50,0.3);
+    }
+
+    .subtitle {
+      font-size: clamp(0.85rem, 2vw, 1rem);
+      color: rgba(255,255,255,0.5);
+      letter-spacing: 4px;
+      margin-bottom: 40px;
+    }
+
+    /* --- Moon --- */
+    .moon-container {
+      position: fixed;
+      top: clamp(30px, 8vh, 80px);
+      right: clamp(20px, 8vw, 100px);
+      z-index: 1;
+      pointer-events: none;
+    }
+    .moon {
+      width: clamp(80px, 15vw, 140px);
+      height: clamp(80px, 15vw, 140px);
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fffef0 0%, #ffe89c 15%, #f5d76e 40%, #e8c84a 60%, #d4a830 100%);
+      box-shadow:
+        0 0 60px rgba(255, 220, 100, 0.5),
+        0 0 120px rgba(255, 200, 50, 0.3),
+        0 0 200px rgba(255, 180, 30, 0.15),
+        0 0 300px rgba(255, 160, 20, 0.08);
+      position: relative;
+      animation: moonGlow 4s ease-in-out infinite;
+    }
+    @keyframes moonGlow {
+      0%, 100% {
+        box-shadow:
+          0 0 60px rgba(255, 220, 100, 0.5),
+          0 0 120px rgba(255, 200, 50, 0.3),
+          0 0 200px rgba(255, 180, 30, 0.15),
+          0 0 300px rgba(255, 160, 20, 0.08);
+      }
+      50% {
+        box-shadow:
+          0 0 80px rgba(255, 220, 100, 0.7),
+          0 0 150px rgba(255, 200, 50, 0.45),
+          0 0 240px rgba(255, 180, 30, 0.25),
+          0 0 350px rgba(255, 160, 20, 0.12);
+      }
+    }
+
+    /* --- Clouds --- */
+    .cloud {
+      position: fixed;
+      background: rgba(255,255,255,0.03);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .cloud1 {
+      width: 300px; height: 60px;
+      top: 20%; left: -100px;
+      animation: drift1 25s linear infinite;
+      filter: blur(20px);
+    }
+    .cloud2 {
+      width: 250px; height: 50px;
+      top: 35%; left: -150px;
+      animation: drift1 30s linear infinite;
+      animation-delay: -10s;
+      filter: blur(15px);
+    }
+    .cloud3 {
+      width: 350px; height: 70px;
+      top: 55%; right: -120px;
+      animation: drift2 28s linear infinite;
+      filter: blur(25px);
+    }
+    @keyframes drift1 {
+      from { transform: translateX(0); }
+      to { transform: translateX(calc(100vw + 400px)); }
+    }
+    @keyframes drift2 {
+      from { transform: translateX(0); }
+      to { transform: translateX(calc(-100vw - 400px)); }
+    }
+
+    /* --- Countdown --- */
+    .countdown {
+      display: flex;
+      gap: clamp(12px, 3vw, 28px);
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .number-box {
+      position: relative;
+      width: clamp(100px, 18vw, 160px);
+      height: clamp(110px, 20vw, 170px);
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,220,100,0.25);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(20px);
+      box-shadow:
+        0 20px 60px rgba(0,0,0,0.4),
+        inset 0 1px 0 rgba(255,255,255,0.06),
+        0 0 30px rgba(255,150,30,0.08);
+      overflow: hidden;
+    }
+
+    .number-box::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,220,150,0.3), transparent);
+    }
+
+    .number-box::after {
+      content: '';
+      position: absolute;
+      left: 0; right: 0; top: 50%;
+      height: 1px;
+      background: rgba(255,255,255,0.03);
+    }
+
+    .number {
+      font-size: clamp(2.8rem, 6vw, 5rem);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 2px;
+      color: #fff;
+      text-shadow: 0 0 40px rgba(255,255,255,0.3);
+    }
+
+    .label {
+      font-size: clamp(0.75rem, 1.5vw, 0.9rem);
+      letter-spacing: 3px;
+      color: rgba(255,255,255,0.4);
+      text-transform: uppercase;
+    }
+
+    .separator {
+      display: flex;
+      align-items: center;
+      padding-bottom: 32px;
+      color: rgba(255,255,255,0.2);
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 200;
+    }
+
+    .footer-text {
+      margin-top: 48px;
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.3);
+      letter-spacing: 4px;
+    }
+
+    /* --- Music toggle --- */
+    .music-btn {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 10;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(0,0,0,0.3);
+      color: #fff;
+      font-size: 1.2rem;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .music-btn:hover {
+      border-color: rgba(255,220,100,0.5);
+      background: rgba(50,0,0,0.5);
+    }
+    .music-btn.off {
+      opacity: 0.4;
+    }
+
+    @media (max-width: 600px) {
+      .countdown { gap: 8px; }
+      .number-box {
+        width: 68px;
+        height: 84px;
+        border-radius: 14px;
+      }
+      .number {
+        font-size: 1.8rem;
+      }
+      .label { font-size: 0.65rem; letter-spacing: 2px; }
+      .separator {
+        font-size: 1.4rem;
+        padding-bottom: 26px;
+      }
+      .moon-container {
+        top: 16px; right: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Stars -->
+  <div class="stars" id="stars"></div>
+
+  <!-- Clouds -->
+  <div class="cloud cloud1"></div>
+  <div class="cloud cloud2"></div>
+  <div class="cloud cloud3"></div>
+
+  <!-- Moon -->
+  <div class="moon-container">
+    <div class="moon"></div>
+  </div>
+
+  <!-- Main content -->
+  <div class="container">
+    <div class="festival-icon">🏮</div>
+    <h1>距 离 2027 年 中 秋 节</h1>
+    <p class="subtitle">— 花好月圆 · 人月两团圆 —</p>
+
+    <div class="countdown" id="countdown">
+      <div class="unit">
+        <div class="number-box"><span class="number" id="days">00</span></div>
+        <span class="label">天</span>
+      </div>
+      <div class="separator">:</div>
+      <div class="unit">
+        <div class="number-box"><span class="number" id="hours">00</span></div>
+        <span class="label">时</span>
+      </div>
+      <div class="separator">:</div>
+      <div class="unit">
+        <div class="number-box"><span class="number" id="minutes">00</span></div>
+        <span class="label">分</span>
+      </div>
+      <div class="separator">:</div>
+      <div class="unit">
+        <div class="number-box"><span class="number" id="seconds">00</span></div>
+        <span class="label">秒</span>
+      </div>
+    </div>
+
+    <p class="footer-text">🌕 但愿人长久 · 千里共婵娟 🌕</p>
+  </div>
+
+  <!-- Music toggle -->
+  <button class="music-btn on" id="musicBtn" title="背景音乐">🎵</button>
+
+  <script>
+    // --- Target: 2027 Mid-Autumn Festival (Sept 15, 2027) ---
+    const TARGET = new Date('2027-09-15T00:00:00');
+
+    const $ = (id) => document.getElementById(id);
+
+    // --- Countdown ---
+    function tick() {
+      const now = new Date();
+      let diff = TARGET - now;
+
+      if (diff <= 0) {
+        $('days').textContent = '00';
+        $('hours').textContent = '00';
+        $('minutes').textContent = '00';
+        $('seconds').textContent = '00';
+        return;
+      }
+
+      const s = Math.floor(diff / 1000);
+      const m = Math.floor(s / 60);
+      const h = Math.floor(m / 60);
+      const d = Math.floor(h / 24);
+
+      $('days').textContent = String(d).padStart(2, '0');
+      $('hours').textContent = String(h % 24).padStart(2, '0');
+      $('minutes').textContent = String(m % 60).padStart(2, '0');
+      $('seconds').textContent = String(s % 60).padStart(2, '0');
+    }
+
+    // --- Stars ---
+    function createStars() {
+      const container = $('stars');
+      const count = 80;
+      let html = '';
+      for (let i = 0; i < count; i++) {
+        const size = Math.random() * 2.5 + 1;
+        const x = Math.random() * 100;
+        const y = Math.random() * 100;
+        const dur = Math.random() * 3 + 2;
+        const delay = Math.random() * 4;
+        html += `<div class="star" style="left:${x}%;top:${y}%;width:${size}px;height:${size}px;--dur:${dur}s;--delay:${delay}s"></div>`;
+      }
+      container.innerHTML = html;
+    }
+    createStars();
+
+    // --- Background Music (Web Audio API - pentatonic melody) ---
+    let audioCtx = null;
+    let musicPlaying = false;
+    let musicTimeout = null;
+
+    const pentatonic = [262, 294, 330, 392, 440, 524, 588, 660, 784, 880]; // C D E G A (宫商角徵羽)
+    const melody = [
+      { note: 5, dur: 0.6 }, { note: 4, dur: 0.3 }, { note: 3, dur: 0.6 },
+      { note: 2, dur: 0.3 }, { note: 3, dur: 0.5 }, { note: 4, dur: 0.5 },
+      { note: 5, dur: 0.8 }, { note: 0, dur: 0.3 },
+      { note: 6, dur: 0.6 }, { note: 5, dur: 0.3 }, { note: 4, dur: 0.5 },
+      { note: 3, dur: 0.3 }, { note: 2, dur: 0.5 }, { note: 1, dur: 0.5 },
+      { note: 4, dur: 0.5 }, { note: 3, dur: 0.3 }, { note: 2, dur: 0.6 },
+      { note: 1, dur: 0.3 }, { note: 0, dur: 0.5 }, { note: 1, dur: 0.5 },
+      { note: 3, dur: 0.8 }, { note: 0, dur: 0.3 },
+    ];
+
+    function playMelody() {
+      if (!musicPlaying || !audioCtx) return;
+
+      let time = audioCtx.currentTime + 0.1;
+
+      for (const { note, dur } of melody) {
+        const freq = pentatonic[note];
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, time);
+
+        gain.gain.setValueAtTime(0, time);
+        gain.gain.linearRampToValueAtTime(0.08, time + 0.04);
+        gain.gain.setValueAtTime(0.08, time + dur * 0.7);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(time);
+        osc.stop(time + dur);
+
+        time += dur;
+      }
+
+      const totalDuration = melody.reduce((s, n) => s + n.dur, 0);
+      musicTimeout = setTimeout(playMelody, totalDuration * 1000 - 100);
+    }
+
+    function startMusic() {
+      if (musicPlaying) return;
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      musicPlaying = true;
+      $('musicBtn').classList.remove('off');
+      $('musicBtn').textContent = '🎵';
+      playMelody();
+    }
+
+    function stopMusic() {
+      musicPlaying = false;
+      if (musicTimeout) clearTimeout(musicTimeout);
+      $('musicBtn').classList.add('off');
+      $('musicBtn').textContent = '🔇';
+    }
+
+    $('musicBtn').addEventListener('click', () => {
+      if (musicPlaying) {
+        stopMusic();
+      } else {
+        startMusic();
+      }
+    });
+
+    // Auto-start music on first user interaction
+    function autoStart() {
+      startMusic();
+      document.removeEventListener('click', autoStart);
+      document.removeEventListener('touchstart', autoStart);
+      document.removeEventListener('keydown', autoStart);
+    }
+    document.addEventListener('click', autoStart, { once: false });
+    document.addEventListener('touchstart', autoStart, { once: false });
+    document.addEventListener('keydown', autoStart, { once: false });
+
+    // --- Main loop ---
+    tick();
+    setInterval(tick, 250);
+  </script>
+</body>
+</html>
